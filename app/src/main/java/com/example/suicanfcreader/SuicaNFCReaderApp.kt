@@ -5,7 +5,6 @@ import android.graphics.Color.TRANSPARENT
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -82,6 +81,7 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
     val showBottomTabLabels = viewModel.showBottomTabLabels.observeAsState(true)
     val floatingBottomNavigation = viewModel.floatingBottomNavigation.observeAsState(true)
     val blurBottomNavigation = viewModel.blurBottomNavigation.observeAsState(true)
+    val transparentFloatingBottomNavigation = viewModel.transparentFloatingBottomNavigation.observeAsState(false)
     val adjustAppTitlePosition = viewModel.adjustAppTitlePosition.observeAsState(true)
     val themeBackgroundImageUri = viewModel.themeBackgroundImageUri.observeAsState().value
     val themeBackgroundDimAmount = viewModel.themeBackgroundDimAmount.observeAsState(42).value
@@ -159,6 +159,7 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                         currentRoute = currentRoute,
                         floating = false,
                         blurEnabled = false,
+                        transparentEnabled = false,
                         onCards = {
                             navController.navigate(Screen.TopScreen.route) {
                                 popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -185,6 +186,7 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                 currentRoute = currentRoute,
                 floating = true,
                 blurEnabled = blurBottomNavigation.value,
+                transparentEnabled = transparentFloatingBottomNavigation.value,
                 onCards = {
                     navController.navigate(Screen.TopScreen.route) {
                         popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -301,6 +303,7 @@ private fun AppNavigationBar(
     currentRoute: String?,
     floating: Boolean,
     blurEnabled: Boolean,
+    transparentEnabled: Boolean,
     onCards: () -> Unit,
     onStats: () -> Unit,
     onSettings: () -> Unit
@@ -321,26 +324,26 @@ private fun AppNavigationBar(
                     .widthIn(max = 560.dp)
                     .fillMaxWidth()
                     .height(72.dp)
-                    .shadow(if (blurEnabled) 18.dp else 12.dp, barShape)
-                    .clip(barShape)
-                    .background(
-                        if (blurEnabled) {
-                            Brush.verticalGradient(
-                                colors = listOf(Color(0xC83B3D40), Color(0xAA25272A))
-                            )
-                        } else {
-                            Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
-                        }
+                    .shadow(
+                        when {
+                            transparentEnabled -> 0.dp
+                            blurEnabled -> 18.dp
+                            else -> 12.dp
+                        },
+                        barShape
                     )
+                    .clip(barShape)
                     .then(
-                        if (blurEnabled) {
-                            Modifier.border(
-                                width = 1.dp,
-                                color = Color.White.copy(alpha = 0.20f),
-                                shape = barShape
+                        when {
+                            transparentEnabled -> Modifier.background(Color.Transparent)
+                            blurEnabled -> Modifier.background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color(0xD0333538), Color(0xB51E2023))
+                                )
                             )
-                        } else {
-                            Modifier
+                            else -> Modifier.background(
+                                Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                            )
                         }
                     )
             ) {
@@ -353,7 +356,7 @@ private fun AppNavigationBar(
                 ) {
                     AppNavigationItems(showLabels, iconUris, currentRoute, onCards, onStats, onSettings)
                 }
-                if (blurEnabled) {
+                if (blurEnabled && !transparentEnabled) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)

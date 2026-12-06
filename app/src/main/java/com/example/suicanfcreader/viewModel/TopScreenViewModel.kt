@@ -207,6 +207,10 @@ class TopScreenViewModel(
         MutableLiveData(preferences.getBoolean(KEY_BLUR_BOTTOM_NAVIGATION, true))
     val blurBottomNavigation: LiveData<Boolean> = _blurBottomNavigation
 
+    private val _transparentFloatingBottomNavigation =
+        MutableLiveData(preferences.getBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, false))
+    val transparentFloatingBottomNavigation: LiveData<Boolean> = _transparentFloatingBottomNavigation
+
     private val _adjustAppTitlePosition =
         MutableLiveData(preferences.getBoolean(KEY_ADJUST_APP_TITLE_POSITION, true))
     val adjustAppTitlePosition: LiveData<Boolean> = _adjustAppTitlePosition
@@ -528,6 +532,11 @@ class TopScreenViewModel(
         _blurBottomNavigation.value = enabled
     }
 
+    fun setTransparentFloatingBottomNavigation(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, enabled).apply()
+        _transparentFloatingBottomNavigation.value = enabled
+    }
+
     fun setAdjustAppTitlePosition(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_ADJUST_APP_TITLE_POSITION, enabled).apply()
         _adjustAppTitlePosition.value = enabled
@@ -763,6 +772,7 @@ class TopScreenViewModel(
             put("showBottomTabLabels", _showBottomTabLabels.value ?: true)
             put("floatingBottomNavigation", _floatingBottomNavigation.value ?: true)
             put("blurBottomNavigation", _blurBottomNavigation.value ?: true)
+            put("transparentFloatingBottomNavigation", _transparentFloatingBottomNavigation.value ?: false)
             put("adjustAppTitlePosition", _adjustAppTitlePosition.value ?: true)
             put("showDeleteButton", _showDeleteButton.value ?: true)
             put("showReadNotice", _showReadNotice.value ?: false)
@@ -862,6 +872,7 @@ class TopScreenViewModel(
                 .putBoolean(KEY_SHOW_BOTTOM_TAB_LABELS, obj.optBoolean("showBottomTabLabels", true))
                 .putBoolean(KEY_FLOATING_BOTTOM_NAVIGATION, obj.optBoolean("floatingBottomNavigation", true))
                 .putBoolean(KEY_BLUR_BOTTOM_NAVIGATION, obj.optBoolean("blurBottomNavigation", true))
+                .putBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, obj.optBoolean("transparentFloatingBottomNavigation", false))
                 .putBoolean(KEY_ADJUST_APP_TITLE_POSITION, obj.optBoolean("adjustAppTitlePosition", true))
                 .putBoolean(KEY_SHOW_DELETE_BUTTON, obj.optBoolean("showDeleteButton", true))
                 .putBoolean(KEY_SHOW_READ_NOTICE, obj.optBoolean("showReadNotice", false))
@@ -918,6 +929,7 @@ class TopScreenViewModel(
             _showBottomTabLabels.value = preferences.getBoolean(KEY_SHOW_BOTTOM_TAB_LABELS, true)
             _floatingBottomNavigation.value = preferences.getBoolean(KEY_FLOATING_BOTTOM_NAVIGATION, true)
             _blurBottomNavigation.value = preferences.getBoolean(KEY_BLUR_BOTTOM_NAVIGATION, true)
+            _transparentFloatingBottomNavigation.value = preferences.getBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, false)
             _adjustAppTitlePosition.value = preferences.getBoolean(KEY_ADJUST_APP_TITLE_POSITION, true)
             _showDeleteButton.value = preferences.getBoolean(KEY_SHOW_DELETE_BUTTON, true)
             _showReadNotice.value = preferences.getBoolean(KEY_SHOW_READ_NOTICE, false)
@@ -1932,6 +1944,7 @@ class TopScreenViewModel(
         private const val KEY_SHOW_BOTTOM_TAB_LABELS = "show_bottom_tab_labels"
         private const val KEY_FLOATING_BOTTOM_NAVIGATION = "floating_bottom_navigation"
         private const val KEY_BLUR_BOTTOM_NAVIGATION = "blur_bottom_navigation"
+        private const val KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION = "transparent_floating_bottom_navigation"
         private const val KEY_ADJUST_APP_TITLE_POSITION = "adjust_app_title_position"
         private const val KEY_SHOW_DELETE_BUTTON = "show_delete_button"
         private const val KEY_SHOW_READ_NOTICE = "show_read_notice"

@@ -1715,6 +1715,7 @@ fun SettingsScreen(
         showBottomTabLabels = viewModel.showBottomTabLabels.observeAsState(true).value,
         floatingBottomNavigation = viewModel.floatingBottomNavigation.observeAsState(true).value,
         blurBottomNavigation = viewModel.blurBottomNavigation.observeAsState(true).value,
+        transparentFloatingBottomNavigation = viewModel.transparentFloatingBottomNavigation.observeAsState(false).value,
         adjustAppTitlePosition = viewModel.adjustAppTitlePosition.observeAsState(true).value,
         showDeleteButton = viewModel.showDeleteButton.observeAsState(true).value,
         showReadNotice = viewModel.showReadNotice.observeAsState(false).value,
@@ -1762,6 +1763,7 @@ fun SettingsScreen(
         onShowBottomTabLabelsChanged = viewModel::setShowBottomTabLabels,
         onFloatingBottomNavigationChanged = viewModel::setFloatingBottomNavigation,
         onBlurBottomNavigationChanged = viewModel::setBlurBottomNavigation,
+        onTransparentFloatingBottomNavigationChanged = viewModel::setTransparentFloatingBottomNavigation,
         onAdjustAppTitlePositionChanged = viewModel::setAdjustAppTitlePosition,
         onShowDeleteButtonChanged = viewModel::setShowDeleteButton,
         onShowReadNoticeChanged = viewModel::setShowReadNotice,
@@ -1821,6 +1823,7 @@ private fun SettingsContent(
     showBottomTabLabels: Boolean,
     floatingBottomNavigation: Boolean,
     blurBottomNavigation: Boolean,
+    transparentFloatingBottomNavigation: Boolean,
     adjustAppTitlePosition: Boolean,
     showDeleteButton: Boolean,
     showReadNotice: Boolean,
@@ -1865,6 +1868,7 @@ private fun SettingsContent(
     onShowBottomTabLabelsChanged: (Boolean) -> Unit,
     onFloatingBottomNavigationChanged: (Boolean) -> Unit,
     onBlurBottomNavigationChanged: (Boolean) -> Unit,
+    onTransparentFloatingBottomNavigationChanged: (Boolean) -> Unit,
     onAdjustAppTitlePositionChanged: (Boolean) -> Unit,
     onShowDeleteButtonChanged: (Boolean) -> Unit,
     onShowReadNoticeChanged: (Boolean) -> Unit,
@@ -2222,7 +2226,22 @@ private fun SettingsContent(
                                 onCheckedChange = onBlurBottomNavigationChanged
                             )
                             Text(
-                                text = "背景が透ける濃いグレーに、薄い縁取りと柔らかい影を加えた表示にします。",
+                                text = "半透明の濃いグレーに上部の光沢と柔らかい影を加えたフロスト調で表示します。",
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    item {
+                        Column {
+                            FeatureFlagRow(
+                                label = "透明なフローティングナビゲーションバー",
+                                checked = transparentFloatingBottomNavigation,
+                                onCheckedChange = onTransparentFloatingBottomNavigationChanged
+                            )
+                            Text(
+                                text = "背景色と影をなくして表示します。ONの場合はフロスト調の設定より優先されます。",
                                 modifier = Modifier.padding(start = 16.dp, end = 16.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
