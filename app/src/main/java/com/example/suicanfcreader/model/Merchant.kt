@@ -46,7 +46,11 @@ data class Merchant(
             extendedCache?.let { return it }
             return synchronized(this) {
                 extendedCache ?: linkedMapOf<String, Merchant>().also { merchants ->
-                    listOf("MerchantCodeV4006.csv", "MerchantCodeV4008.csv").forEach { assetName ->
+                    listOf(
+                        "MerchantCodeV4006.csv",
+                        "MerchantCodeV4008.csv",
+                        "MerchantCodeV4009.csv"
+                    ).forEach { assetName ->
                         merchants.putAll(read(context, assetName))
                     }
                     extendedCache = merchants

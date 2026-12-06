@@ -96,25 +96,25 @@ fun TopScreen(
     val selectedCardId = topScreenViewModel.selectedCardId.observeAsState()
     val selectedHistory = topScreenViewModel.selectedHistory.observeAsState(emptyList())
     val searchQuery = topScreenViewModel.searchQuery.observeAsState("")
-    val balanceColorHex = topScreenViewModel.balanceColorHex.observeAsState("#8AD7C8")
+    val balanceColorHex = topScreenViewModel.balanceColorHex.observeAsState("#FFFFFF")
     val summaryBackgroundColorHex = topScreenViewModel.summaryBackgroundColorHex.observeAsState("#103F3A")
     val noticeBackgroundColorHex = topScreenViewModel.noticeBackgroundColorHex.observeAsState("#174F47")
     val deleteButtonColorHex = topScreenViewModel.deleteButtonColorHex.observeAsState("#533232")
-    val balanceBackgroundColorHex = topScreenViewModel.balanceBackgroundColorHex.observeAsState("#0A2528")
-    val otherCardBackgroundColorHex = topScreenViewModel.otherCardBackgroundColorHex.observeAsState("#101C24")
+    val balanceBackgroundColorHex = topScreenViewModel.balanceBackgroundColorHex.observeAsState("#000000")
+    val otherCardBackgroundColorHex = topScreenViewModel.otherCardBackgroundColorHex.observeAsState("#000000")
     val summaryBackgroundImageUri = topScreenViewModel.summaryBackgroundImageUri.observeAsState()
     val defaultBackgroundImageUri = topScreenViewModel.defaultBackgroundImageUri.observeAsState()
     val cardBackgroundImageUris = topScreenViewModel.cardBackgroundImageUris.observeAsState(emptyMap())
     val showLegacySearchBar = topScreenViewModel.showLegacySearchBar.observeAsState(false)
     val searchDialogVisible = topScreenViewModel.searchDialogVisible.observeAsState(false)
-    val showCardBalances = topScreenViewModel.showCardBalances.observeAsState(true)
+    val showCardBalances = topScreenViewModel.showCardBalances.observeAsState(false)
     val useModernUi = topScreenViewModel.useModernUi.observeAsState(true)
     val showDeleteButton = topScreenViewModel.showDeleteButton.observeAsState(true)
-    val showReadNotice = topScreenViewModel.showReadNotice.observeAsState(true)
+    val showReadNotice = topScreenViewModel.showReadNotice.observeAsState(false)
     val scanNotice = topScreenViewModel.scanNotice.observeAsState()
-    val showStatisticsButton = topScreenViewModel.showStatisticsButton.observeAsState(true)
+    val showStatisticsButton = topScreenViewModel.showStatisticsButton.observeAsState(false)
     val showInternalCodes = topScreenViewModel.showInternalCodes.observeAsState(false)
-    val showHistoryHeader = topScreenViewModel.showHistoryHeader.observeAsState(true)
+    val showHistoryHeader = topScreenViewModel.showHistoryHeader.observeAsState(false)
     val showBalanceDate = topScreenViewModel.showBalanceDate.observeAsState(true)
     val showHistoryBalances = topScreenViewModel.showHistoryBalances.observeAsState(true)
     val showHistoryIcons = topScreenViewModel.showHistoryIcons.observeAsState(true)
@@ -128,8 +128,8 @@ fun TopScreen(
     val summaryBackgroundColor = summaryBackgroundColorHex.value.toComposeColor() ?: Color(0xFF103F3A)
     val noticeBackgroundColor = noticeBackgroundColorHex.value.toComposeColor() ?: Color(0xFF174F47)
     val deleteButtonColor = deleteButtonColorHex.value.toComposeColor() ?: Color(0xFF533232)
-    val balanceBackgroundColor = balanceBackgroundColorHex.value.toComposeColor() ?: Color(0xFF0A2528)
-    val otherCardBackgroundColor = otherCardBackgroundColorHex.value.toComposeColor() ?: Color(0xFF101C24)
+    val balanceBackgroundColor = balanceBackgroundColorHex.value.toComposeColor() ?: Color(0xFF000000)
+    val otherCardBackgroundColor = otherCardBackgroundColorHex.value.toComposeColor() ?: Color(0xFF000000)
     val summaryBackgroundImage = rememberSummaryBackgroundImage(summaryBackgroundImageUri.value)
     val groupedHistory = selectedHistory.value
         .mapIndexed { index, card -> index to card }
@@ -1692,13 +1692,13 @@ fun SettingsScreen(
     }
     SettingsContent(
         appTitle = viewModel.appTitle.observeAsState("SuicaNFC KD").value,
-        accentColorHex = viewModel.accentColorHex.observeAsState("#8AD7C8").value,
-        balanceColorHex = viewModel.balanceColorHex.observeAsState("#8AD7C8").value,
+        accentColorHex = viewModel.accentColorHex.observeAsState("#FFFFFF").value,
+        balanceColorHex = viewModel.balanceColorHex.observeAsState("#FFFFFF").value,
         summaryBackgroundColorHex = viewModel.summaryBackgroundColorHex.observeAsState("#103F3A").value,
         noticeBackgroundColorHex = viewModel.noticeBackgroundColorHex.observeAsState("#174F47").value,
         deleteButtonColorHex = viewModel.deleteButtonColorHex.observeAsState("#533232").value,
-        balanceBackgroundColorHex = viewModel.balanceBackgroundColorHex.observeAsState("#0A2528").value,
-        otherCardBackgroundColorHex = viewModel.otherCardBackgroundColorHex.observeAsState("#101C24").value,
+        balanceBackgroundColorHex = viewModel.balanceBackgroundColorHex.observeAsState("#000000").value,
+        otherCardBackgroundColorHex = viewModel.otherCardBackgroundColorHex.observeAsState("#000000").value,
         widgetBackgroundColorHex = viewModel.widgetBackgroundColorHex.observeAsState("#000000").value,
         summaryBackgroundImageUri = viewModel.summaryBackgroundImageUri.observeAsState().value,
         widgetBackgroundImageUri = viewModel.widgetBackgroundImageUri.observeAsState().value,
@@ -1710,19 +1710,20 @@ fun SettingsScreen(
         transparentContentSurfaces = viewModel.useTransparentContentSurfaces.observeAsState(false).value,
         useSearchIcon = viewModel.useSearchIcon.observeAsState(true).value,
         showLegacySearchBar = viewModel.showLegacySearchBar.observeAsState(false).value,
-        showCardBalances = viewModel.showCardBalances.observeAsState(true).value,
+        showCardBalances = viewModel.showCardBalances.observeAsState(false).value,
         useModernUi = viewModel.useModernUi.observeAsState(true).value,
         showBottomTabLabels = viewModel.showBottomTabLabels.observeAsState(true).value,
         floatingBottomNavigation = viewModel.floatingBottomNavigation.observeAsState(true).value,
         blurBottomNavigation = viewModel.blurBottomNavigation.observeAsState(true).value,
+        transparentFloatingBottomNavigation = viewModel.transparentFloatingBottomNavigation.observeAsState(false).value,
         adjustAppTitlePosition = viewModel.adjustAppTitlePosition.observeAsState(true).value,
         showDeleteButton = viewModel.showDeleteButton.observeAsState(true).value,
-        showReadNotice = viewModel.showReadNotice.observeAsState(true).value,
-        showStatisticsButton = viewModel.showStatisticsButton.observeAsState(true).value,
+        showReadNotice = viewModel.showReadNotice.observeAsState(false).value,
+        showStatisticsButton = viewModel.showStatisticsButton.observeAsState(false).value,
         showPaletteIcon = viewModel.showPaletteIcon.observeAsState(true).value,
         showMoreMenu = viewModel.showMoreMenu.observeAsState(true).value,
         showInternalCodes = viewModel.showInternalCodes.observeAsState(false).value,
-        showHistoryHeader = viewModel.showHistoryHeader.observeAsState(true).value,
+        showHistoryHeader = viewModel.showHistoryHeader.observeAsState(false).value,
         showBalanceDate = viewModel.showBalanceDate.observeAsState(true).value,
         showHistoryBalances = viewModel.showHistoryBalances.observeAsState(true).value,
         showHistoryIcons = viewModel.showHistoryIcons.observeAsState(true).value,
@@ -1762,6 +1763,7 @@ fun SettingsScreen(
         onShowBottomTabLabelsChanged = viewModel::setShowBottomTabLabels,
         onFloatingBottomNavigationChanged = viewModel::setFloatingBottomNavigation,
         onBlurBottomNavigationChanged = viewModel::setBlurBottomNavigation,
+        onTransparentFloatingBottomNavigationChanged = viewModel::setTransparentFloatingBottomNavigation,
         onAdjustAppTitlePositionChanged = viewModel::setAdjustAppTitlePosition,
         onShowDeleteButtonChanged = viewModel::setShowDeleteButton,
         onShowReadNoticeChanged = viewModel::setShowReadNotice,
@@ -1821,6 +1823,7 @@ private fun SettingsContent(
     showBottomTabLabels: Boolean,
     floatingBottomNavigation: Boolean,
     blurBottomNavigation: Boolean,
+    transparentFloatingBottomNavigation: Boolean,
     adjustAppTitlePosition: Boolean,
     showDeleteButton: Boolean,
     showReadNotice: Boolean,
@@ -1865,6 +1868,7 @@ private fun SettingsContent(
     onShowBottomTabLabelsChanged: (Boolean) -> Unit,
     onFloatingBottomNavigationChanged: (Boolean) -> Unit,
     onBlurBottomNavigationChanged: (Boolean) -> Unit,
+    onTransparentFloatingBottomNavigationChanged: (Boolean) -> Unit,
     onAdjustAppTitlePositionChanged: (Boolean) -> Unit,
     onShowDeleteButtonChanged: (Boolean) -> Unit,
     onShowReadNoticeChanged: (Boolean) -> Unit,
@@ -2213,19 +2217,36 @@ private fun SettingsContent(
                         onCheckedChange = onFloatingBottomNavigationChanged
                     )
                 }
-                item {
-                    Column {
-                        FeatureFlagRow(
-                            label = "ボトムナビゲーションを半透明にする",
-                            checked = blurBottomNavigation,
-                            onCheckedChange = onBlurBottomNavigationChanged
-                        )
-                        Text(
-                            text = "フローティング表示時に半透明のフロスト調で表示します。",
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                if (floatingBottomNavigation) {
+                    item {
+                        Column {
+                            FeatureFlagRow(
+                                label = "フローティングバーを黒に近いグレーのフロスト調にする",
+                                checked = blurBottomNavigation,
+                                onCheckedChange = onBlurBottomNavigationChanged
+                            )
+                            Text(
+                                text = "半透明の濃いグレーに上部の光沢と柔らかい影を加えたフロスト調で表示します。",
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    item {
+                        Column {
+                            FeatureFlagRow(
+                                label = "透明なフローティングナビゲーションバー",
+                                checked = transparentFloatingBottomNavigation,
+                                onCheckedChange = onTransparentFloatingBottomNavigationChanged
+                            )
+                            Text(
+                                text = "背景色と影をなくして表示します。ONの場合はフロスト調の設定より優先されます。",
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
                 item {

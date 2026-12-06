@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
@@ -71,7 +72,7 @@ import com.example.suicanfcreader.viewModel.TopScreenViewModel
 fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
     val themeMode = viewModel.themeMode.observeAsState(AppThemeMode.AMOLED)
     val maskSensitiveValues = viewModel.maskSensitiveValues.observeAsState(false)
-    val accentColorHex = viewModel.accentColorHex.observeAsState("#8AD7C8")
+    val accentColorHex = viewModel.accentColorHex.observeAsState("#FFFFFF")
     val appTitle = viewModel.appTitle.observeAsState("SuicaNFC KD")
     val useSearchIcon = viewModel.useSearchIcon.observeAsState(true)
     val showPaletteIcon = viewModel.showPaletteIcon.observeAsState(true)
@@ -80,14 +81,13 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
     val showBottomTabLabels = viewModel.showBottomTabLabels.observeAsState(true)
     val floatingBottomNavigation = viewModel.floatingBottomNavigation.observeAsState(true)
     val blurBottomNavigation = viewModel.blurBottomNavigation.observeAsState(true)
+    val transparentFloatingBottomNavigation = viewModel.transparentFloatingBottomNavigation.observeAsState(false)
     val adjustAppTitlePosition = viewModel.adjustAppTitlePosition.observeAsState(true)
     val themeBackgroundImageUri = viewModel.themeBackgroundImageUri.observeAsState().value
     val themeBackgroundDimAmount = viewModel.themeBackgroundDimAmount.observeAsState(42).value
     val bottomTabIconUris = viewModel.bottomTabIconUris.observeAsState(emptyMap()).value
     val context = LocalContext.current.applicationContext
     val themeImage = rememberImageBitmap(context, themeBackgroundImageUri)
-    val hasVisibleThemeBackgroundImage =
-        themeMode.value == AppThemeMode.CUSTOM_IMAGE && themeImage != null
 
     CompositionLocalProvider(LocalMaskSensitiveValues provides maskSensitiveValues.value) {
     SuicaNFCReaderTheme(themeMode = themeMode.value, accentColorHex = accentColorHex.value) {
@@ -159,7 +159,7 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                         currentRoute = currentRoute,
                         floating = false,
                         blurEnabled = false,
-                        backgroundImageVisible = false,
+                        transparentEnabled = false,
                         onCards = {
                             navController.navigate(Screen.TopScreen.route) {
                                 popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -186,7 +186,7 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                 currentRoute = currentRoute,
                 floating = true,
                 blurEnabled = blurBottomNavigation.value,
-                backgroundImageVisible = hasVisibleThemeBackgroundImage,
+                transparentEnabled = transparentFloatingBottomNavigation.value,
                 onCards = {
                     navController.navigate(Screen.TopScreen.route) {
                         popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -303,14 +303,15 @@ private fun AppNavigationBar(
     currentRoute: String?,
     floating: Boolean,
     blurEnabled: Boolean,
-    backgroundImageVisible: Boolean,
+    transparentEnabled: Boolean,
     onCards: () -> Unit,
     onStats: () -> Unit,
     onSettings: () -> Unit
 ) {
     if (floating) {
         val surfaceColor = MaterialTheme.colorScheme.surface
-        val cornerRadius = 24.dp
+        val cornerRadius = 28.dp
+        val barShape = RoundedCornerShape(cornerRadius)
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -318,22 +319,61 @@ private fun AppNavigationBar(
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            NavigationBar(
+            Box(
                 modifier = Modifier
                     .widthIn(max = 560.dp)
                     .fillMaxWidth()
                     .height(72.dp)
-                    .shadow(12.dp, RoundedCornerShape(cornerRadius))
-                    .clip(RoundedCornerShape(cornerRadius)),
-                containerColor = when {
-                    !blurEnabled -> surfaceColor
-                    backgroundImageVisible -> surfaceColor.copy(alpha = 0.28f)
-                    else -> surfaceColor.copy(alpha = 0.82f)
-                },
-                tonalElevation = 0.dp,
-                windowInsets = WindowInsets(0, 0, 0, 0)
+                    .shadow(
+                        when {
+                            transparentEnabled -> 0.dp
+                            blurEnabled -> 18.dp
+                            else -> 12.dp
+                        },
+                        barShape
+                    )
+                    .clip(barShape)
+                    .then(
+                        when {
+                            transparentEnabled -> Modifier.background(Color.Transparent)
+                            blurEnabled -> Modifier.background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color(0xD0333538), Color(0xB51E2023))
+                                )
+                            )
+                            else -> Modifier.background(
+                                Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                            )
+                        }
+                    )
             ) {
-                AppNavigationItems(showLabels, iconUris, currentRoute, onCards, onStats, onSettings)
+                NavigationBar(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    tonalElevation = 0.dp,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    AppNavigationItems(showLabels, iconUris, currentRoute, onCards, onStats, onSettings)
+                }
+                if (blurEnabled && !transparentEnabled) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(horizontal = 28.dp, vertical = 1.dp)
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color.Transparent,
+                                        Color.White.copy(alpha = 0.36f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                }
             }
         }
     } else {

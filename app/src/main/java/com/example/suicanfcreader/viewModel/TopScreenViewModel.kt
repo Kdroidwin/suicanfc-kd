@@ -189,7 +189,7 @@ class TopScreenViewModel(
     val searchDialogVisible: LiveData<Boolean> = _searchDialogVisible
 
     private val _showCardBalances =
-        MutableLiveData(preferences.getBoolean(KEY_SHOW_CARD_BALANCES, true))
+        MutableLiveData(preferences.getBoolean(KEY_SHOW_CARD_BALANCES, false))
     val showCardBalances: LiveData<Boolean> = _showCardBalances
 
     private val _useModernUi = MutableLiveData(preferences.getBoolean(KEY_USE_MODERN_UI, true))
@@ -207,6 +207,10 @@ class TopScreenViewModel(
         MutableLiveData(preferences.getBoolean(KEY_BLUR_BOTTOM_NAVIGATION, true))
     val blurBottomNavigation: LiveData<Boolean> = _blurBottomNavigation
 
+    private val _transparentFloatingBottomNavigation =
+        MutableLiveData(preferences.getBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, false))
+    val transparentFloatingBottomNavigation: LiveData<Boolean> = _transparentFloatingBottomNavigation
+
     private val _adjustAppTitlePosition =
         MutableLiveData(preferences.getBoolean(KEY_ADJUST_APP_TITLE_POSITION, true))
     val adjustAppTitlePosition: LiveData<Boolean> = _adjustAppTitlePosition
@@ -216,11 +220,11 @@ class TopScreenViewModel(
     val showDeleteButton: LiveData<Boolean> = _showDeleteButton
 
     private val _showReadNotice =
-        MutableLiveData(preferences.getBoolean(KEY_SHOW_READ_NOTICE, true))
+        MutableLiveData(preferences.getBoolean(KEY_SHOW_READ_NOTICE, false))
     val showReadNotice: LiveData<Boolean> = _showReadNotice
 
     private val _showStatisticsButton =
-        MutableLiveData(preferences.getBoolean(KEY_SHOW_STATISTICS_BUTTON, true))
+        MutableLiveData(preferences.getBoolean(KEY_SHOW_STATISTICS_BUTTON, false))
     val showStatisticsButton: LiveData<Boolean> = _showStatisticsButton
 
     private val _showPaletteIcon =
@@ -236,7 +240,7 @@ class TopScreenViewModel(
     val showInternalCodes: LiveData<Boolean> = _showInternalCodes
 
     private val _showHistoryHeader =
-        MutableLiveData(preferences.getBoolean(KEY_SHOW_HISTORY_HEADER, true))
+        MutableLiveData(preferences.getBoolean(KEY_SHOW_HISTORY_HEADER, false))
     val showHistoryHeader: LiveData<Boolean> = _showHistoryHeader
 
     private val _showBalanceDate =
@@ -528,6 +532,11 @@ class TopScreenViewModel(
         _blurBottomNavigation.value = enabled
     }
 
+    fun setTransparentFloatingBottomNavigation(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, enabled).apply()
+        _transparentFloatingBottomNavigation.value = enabled
+    }
+
     fun setAdjustAppTitlePosition(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_ADJUST_APP_TITLE_POSITION, enabled).apply()
         _adjustAppTitlePosition.value = enabled
@@ -758,19 +767,20 @@ class TopScreenViewModel(
             put("widgetBackgroundImageUri", trustedPersistedImageUriOrNull(_widgetBackgroundImageUri.value))
             put("useSearchIcon", _useSearchIcon.value ?: true)
             put("showLegacySearchBar", _showLegacySearchBar.value ?: false)
-            put("showCardBalances", _showCardBalances.value ?: true)
+            put("showCardBalances", _showCardBalances.value ?: false)
             put("useModernUi", _useModernUi.value ?: true)
             put("showBottomTabLabels", _showBottomTabLabels.value ?: true)
             put("floatingBottomNavigation", _floatingBottomNavigation.value ?: true)
             put("blurBottomNavigation", _blurBottomNavigation.value ?: true)
+            put("transparentFloatingBottomNavigation", _transparentFloatingBottomNavigation.value ?: false)
             put("adjustAppTitlePosition", _adjustAppTitlePosition.value ?: true)
             put("showDeleteButton", _showDeleteButton.value ?: true)
-            put("showReadNotice", _showReadNotice.value ?: true)
-            put("showStatisticsButton", _showStatisticsButton.value ?: true)
+            put("showReadNotice", _showReadNotice.value ?: false)
+            put("showStatisticsButton", _showStatisticsButton.value ?: false)
             put("showPaletteIcon", _showPaletteIcon.value ?: true)
             put("showMoreMenu", _showMoreMenu.value ?: true)
             put("showInternalCodes", _showInternalCodes.value ?: false)
-            put("showHistoryHeader", _showHistoryHeader.value ?: true)
+            put("showHistoryHeader", _showHistoryHeader.value ?: false)
             put("showBalanceDate", _showBalanceDate.value ?: true)
             put("showHistoryBalances", _showHistoryBalances.value ?: true)
             put("showHistoryIcons", _showHistoryIcons.value ?: true)
@@ -857,19 +867,20 @@ class TopScreenViewModel(
                 .putString(KEY_WIDGET_BACKGROUND_IMAGE_URI, widgetImageUri)
                 .putBoolean(KEY_USE_SEARCH_ICON, obj.optBoolean("useSearchIcon", true))
                 .putBoolean(KEY_SHOW_LEGACY_SEARCH_BAR, obj.optBoolean("showLegacySearchBar", false))
-                .putBoolean(KEY_SHOW_CARD_BALANCES, obj.optBoolean("showCardBalances", true))
+                .putBoolean(KEY_SHOW_CARD_BALANCES, obj.optBoolean("showCardBalances", false))
                 .putBoolean(KEY_USE_MODERN_UI, obj.optBoolean("useModernUi", true))
                 .putBoolean(KEY_SHOW_BOTTOM_TAB_LABELS, obj.optBoolean("showBottomTabLabels", true))
                 .putBoolean(KEY_FLOATING_BOTTOM_NAVIGATION, obj.optBoolean("floatingBottomNavigation", true))
                 .putBoolean(KEY_BLUR_BOTTOM_NAVIGATION, obj.optBoolean("blurBottomNavigation", true))
+                .putBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, obj.optBoolean("transparentFloatingBottomNavigation", false))
                 .putBoolean(KEY_ADJUST_APP_TITLE_POSITION, obj.optBoolean("adjustAppTitlePosition", true))
                 .putBoolean(KEY_SHOW_DELETE_BUTTON, obj.optBoolean("showDeleteButton", true))
-                .putBoolean(KEY_SHOW_READ_NOTICE, obj.optBoolean("showReadNotice", true))
-                .putBoolean(KEY_SHOW_STATISTICS_BUTTON, obj.optBoolean("showStatisticsButton", true))
+                .putBoolean(KEY_SHOW_READ_NOTICE, obj.optBoolean("showReadNotice", false))
+                .putBoolean(KEY_SHOW_STATISTICS_BUTTON, obj.optBoolean("showStatisticsButton", false))
                 .putBoolean(KEY_SHOW_PALETTE_ICON, obj.optBoolean("showPaletteIcon", true))
                 .putBoolean(KEY_SHOW_MORE_MENU, obj.optBoolean("showMoreMenu", true))
                 .putBoolean(KEY_SHOW_INTERNAL_CODES, obj.optBoolean("showInternalCodes", false))
-                .putBoolean(KEY_SHOW_HISTORY_HEADER, obj.optBoolean("showHistoryHeader", true))
+                .putBoolean(KEY_SHOW_HISTORY_HEADER, obj.optBoolean("showHistoryHeader", false))
                 .putBoolean(KEY_SHOW_BALANCE_DATE, obj.optBoolean("showBalanceDate", true))
                 .putBoolean(KEY_SHOW_HISTORY_BALANCES, obj.optBoolean("showHistoryBalances", true))
                 .putBoolean(KEY_SHOW_HISTORY_ICONS, obj.optBoolean("showHistoryIcons", true))
@@ -905,7 +916,7 @@ class TopScreenViewModel(
                 preferences.getString(KEY_WIDGET_BACKGROUND_IMAGE_URI, null)
             )
             _showInternalCodes.value = preferences.getBoolean(KEY_SHOW_INTERNAL_CODES, false)
-            _showHistoryHeader.value = preferences.getBoolean(KEY_SHOW_HISTORY_HEADER, true)
+            _showHistoryHeader.value = preferences.getBoolean(KEY_SHOW_HISTORY_HEADER, false)
             _showBalanceDate.value = preferences.getBoolean(KEY_SHOW_BALANCE_DATE, true)
             _showHistoryBalances.value = preferences.getBoolean(KEY_SHOW_HISTORY_BALANCES, true)
             _showHistoryIcons.value = preferences.getBoolean(KEY_SHOW_HISTORY_ICONS, true)
@@ -913,15 +924,16 @@ class TopScreenViewModel(
             _demoMode.value = preferences.getBoolean(KEY_DEMO_MODE, false)
             _useSearchIcon.value = preferences.getBoolean(KEY_USE_SEARCH_ICON, true)
             _showLegacySearchBar.value = preferences.getBoolean(KEY_SHOW_LEGACY_SEARCH_BAR, false)
-            _showCardBalances.value = preferences.getBoolean(KEY_SHOW_CARD_BALANCES, true)
+            _showCardBalances.value = preferences.getBoolean(KEY_SHOW_CARD_BALANCES, false)
             _useModernUi.value = preferences.getBoolean(KEY_USE_MODERN_UI, true)
             _showBottomTabLabels.value = preferences.getBoolean(KEY_SHOW_BOTTOM_TAB_LABELS, true)
             _floatingBottomNavigation.value = preferences.getBoolean(KEY_FLOATING_BOTTOM_NAVIGATION, true)
             _blurBottomNavigation.value = preferences.getBoolean(KEY_BLUR_BOTTOM_NAVIGATION, true)
+            _transparentFloatingBottomNavigation.value = preferences.getBoolean(KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION, false)
             _adjustAppTitlePosition.value = preferences.getBoolean(KEY_ADJUST_APP_TITLE_POSITION, true)
             _showDeleteButton.value = preferences.getBoolean(KEY_SHOW_DELETE_BUTTON, true)
-            _showReadNotice.value = preferences.getBoolean(KEY_SHOW_READ_NOTICE, true)
-            _showStatisticsButton.value = preferences.getBoolean(KEY_SHOW_STATISTICS_BUTTON, true)
+            _showReadNotice.value = preferences.getBoolean(KEY_SHOW_READ_NOTICE, false)
+            _showStatisticsButton.value = preferences.getBoolean(KEY_SHOW_STATISTICS_BUTTON, false)
             _showPaletteIcon.value = preferences.getBoolean(KEY_SHOW_PALETTE_ICON, true)
             _showMoreMenu.value = preferences.getBoolean(KEY_SHOW_MORE_MENU, true)
             _featureFlags.value = loadFeatureFlags()
@@ -1932,6 +1944,7 @@ class TopScreenViewModel(
         private const val KEY_SHOW_BOTTOM_TAB_LABELS = "show_bottom_tab_labels"
         private const val KEY_FLOATING_BOTTOM_NAVIGATION = "floating_bottom_navigation"
         private const val KEY_BLUR_BOTTOM_NAVIGATION = "blur_bottom_navigation"
+        private const val KEY_TRANSPARENT_FLOATING_BOTTOM_NAVIGATION = "transparent_floating_bottom_navigation"
         private const val KEY_ADJUST_APP_TITLE_POSITION = "adjust_app_title_position"
         private const val KEY_SHOW_DELETE_BUTTON = "show_delete_button"
         private const val KEY_SHOW_READ_NOTICE = "show_read_notice"
@@ -1946,13 +1959,13 @@ class TopScreenViewModel(
         private const val KEY_SHOW_GATE_PASSAGE_TIME = "show_gate_passage_time"
         private const val KEY_DEMO_MODE = "demo_mode"
         private const val KEY_FEATURE_FLAGS = "feature_flags"
-        private const val DEFAULT_ACCENT_COLOR = "#8AD7C8"
-        private const val DEFAULT_BALANCE_COLOR = "#8AD7C8"
+        private const val DEFAULT_ACCENT_COLOR = "#FFFFFF"
+        private const val DEFAULT_BALANCE_COLOR = "#FFFFFF"
         private const val DEFAULT_SUMMARY_BACKGROUND_COLOR = "#103F3A"
         private const val DEFAULT_NOTICE_BACKGROUND_COLOR = "#174F47"
         private const val DEFAULT_DELETE_BUTTON_COLOR = "#533232"
-        private const val DEFAULT_BALANCE_BACKGROUND_COLOR = "#0A2528"
-        private const val DEFAULT_OTHER_CARD_BACKGROUND_COLOR = "#101C24"
+        private const val DEFAULT_BALANCE_BACKGROUND_COLOR = "#000000"
+        private const val DEFAULT_OTHER_CARD_BACKGROUND_COLOR = "#000000"
         private const val DEFAULT_WIDGET_BACKGROUND_COLOR = "#000000"
         private const val DEFAULT_APP_TITLE = "SuicaNFC KD"
         private const val DEFAULT_THEME_BACKGROUND_DIM_AMOUNT = 42
