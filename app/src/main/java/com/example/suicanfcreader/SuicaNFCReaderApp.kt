@@ -5,6 +5,7 @@ import android.graphics.Color.TRANSPARENT
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
@@ -305,7 +307,8 @@ private fun AppNavigationBar(
 ) {
     if (floating) {
         val surfaceColor = MaterialTheme.colorScheme.surface
-        val cornerRadius = 24.dp
+        val cornerRadius = 28.dp
+        val barShape = RoundedCornerShape(cornerRadius)
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -313,21 +316,61 @@ private fun AppNavigationBar(
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            NavigationBar(
+            Box(
                 modifier = Modifier
                     .widthIn(max = 560.dp)
                     .fillMaxWidth()
                     .height(72.dp)
-                    .shadow(12.dp, RoundedCornerShape(cornerRadius))
-                    .clip(RoundedCornerShape(cornerRadius)),
-                containerColor = when {
-                    blurEnabled -> Color(0xAE303231)
-                    else -> surfaceColor
-                },
-                tonalElevation = 0.dp,
-                windowInsets = WindowInsets(0, 0, 0, 0)
+                    .shadow(if (blurEnabled) 18.dp else 12.dp, barShape)
+                    .clip(barShape)
+                    .background(
+                        if (blurEnabled) {
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xC83B3D40), Color(0xAA25272A))
+                            )
+                        } else {
+                            Brush.verticalGradient(listOf(surfaceColor, surfaceColor))
+                        }
+                    )
+                    .then(
+                        if (blurEnabled) {
+                            Modifier.border(
+                                width = 1.dp,
+                                color = Color.White.copy(alpha = 0.20f),
+                                shape = barShape
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
-                AppNavigationItems(showLabels, iconUris, currentRoute, onCards, onStats, onSettings)
+                NavigationBar(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    tonalElevation = 0.dp,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    AppNavigationItems(showLabels, iconUris, currentRoute, onCards, onStats, onSettings)
+                }
+                if (blurEnabled) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(horizontal = 28.dp, vertical = 1.dp)
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color.Transparent,
+                                        Color.White.copy(alpha = 0.36f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                }
             }
         }
     } else {

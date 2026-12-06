@@ -2222,7 +2222,7 @@ private fun SettingsContent(
                                 onCheckedChange = onBlurBottomNavigationChanged
                             )
                             Text(
-                                text = "フローティング表示のとき、背景が透ける暗いグレーで表示します。",
+                                text = "背景が透ける濃いグレーに、薄い縁取りと柔らかい影を加えた表示にします。",
                                 modifier = Modifier.padding(start = 16.dp, end = 16.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
