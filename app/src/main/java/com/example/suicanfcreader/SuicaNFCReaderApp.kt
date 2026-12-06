@@ -71,7 +71,7 @@ import com.example.suicanfcreader.viewModel.TopScreenViewModel
 fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
     val themeMode = viewModel.themeMode.observeAsState(AppThemeMode.AMOLED)
     val maskSensitiveValues = viewModel.maskSensitiveValues.observeAsState(false)
-    val accentColorHex = viewModel.accentColorHex.observeAsState("#8AD7C8")
+    val accentColorHex = viewModel.accentColorHex.observeAsState("#FFFFFF")
     val appTitle = viewModel.appTitle.observeAsState("SuicaNFC KD")
     val useSearchIcon = viewModel.useSearchIcon.observeAsState(true)
     val showPaletteIcon = viewModel.showPaletteIcon.observeAsState(true)
@@ -86,8 +86,6 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
     val bottomTabIconUris = viewModel.bottomTabIconUris.observeAsState(emptyMap()).value
     val context = LocalContext.current.applicationContext
     val themeImage = rememberImageBitmap(context, themeBackgroundImageUri)
-    val hasVisibleThemeBackgroundImage =
-        themeMode.value == AppThemeMode.CUSTOM_IMAGE && themeImage != null
 
     CompositionLocalProvider(LocalMaskSensitiveValues provides maskSensitiveValues.value) {
     SuicaNFCReaderTheme(themeMode = themeMode.value, accentColorHex = accentColorHex.value) {
@@ -159,7 +157,6 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                         currentRoute = currentRoute,
                         floating = false,
                         blurEnabled = false,
-                        backgroundImageVisible = false,
                         onCards = {
                             navController.navigate(Screen.TopScreen.route) {
                                 popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -186,7 +183,6 @@ fun SuicaNFCReaderApp(viewModel: TopScreenViewModel) {
                 currentRoute = currentRoute,
                 floating = true,
                 blurEnabled = blurBottomNavigation.value,
-                backgroundImageVisible = hasVisibleThemeBackgroundImage,
                 onCards = {
                     navController.navigate(Screen.TopScreen.route) {
                         popUpTo(Screen.TopScreen.route) { inclusive = false }
@@ -303,7 +299,6 @@ private fun AppNavigationBar(
     currentRoute: String?,
     floating: Boolean,
     blurEnabled: Boolean,
-    backgroundImageVisible: Boolean,
     onCards: () -> Unit,
     onStats: () -> Unit,
     onSettings: () -> Unit
@@ -326,9 +321,8 @@ private fun AppNavigationBar(
                     .shadow(12.dp, RoundedCornerShape(cornerRadius))
                     .clip(RoundedCornerShape(cornerRadius)),
                 containerColor = when {
-                    !blurEnabled -> surfaceColor
-                    backgroundImageVisible -> surfaceColor.copy(alpha = 0.28f)
-                    else -> surfaceColor.copy(alpha = 0.82f)
+                    blurEnabled -> Color(0xAE303231)
+                    else -> surfaceColor
                 },
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets(0, 0, 0, 0)

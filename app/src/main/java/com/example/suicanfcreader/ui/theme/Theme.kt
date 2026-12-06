@@ -58,10 +58,10 @@ private val AmoledColorScheme = darkColorScheme(
 @Composable
 fun SuicaNFCReaderTheme(
     themeMode: AppThemeMode = AppThemeMode.DARK,
-    accentColorHex: String = "#8AD7C8",
+    accentColorHex: String = "#FFFFFF",
     content: @Composable () -> Unit
 ) {
-    val accentColor = accentColorHex.toComposeColor() ?: SuicaGreen80
+    val accentColor = accentColorHex.toComposeColor() ?: Color.White
     val colorScheme = when (themeMode) {
         AppThemeMode.AMOLED -> AmoledColorScheme.copy(primary = accentColor)
         AppThemeMode.DARK -> DarkColorScheme.copy(primary = accentColor)
