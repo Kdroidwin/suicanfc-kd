@@ -117,7 +117,33 @@ jobs:
             exit 1
           fi
 
-          bash ./gradlew :app:assembleDefaultRelease --no-daemon --console=plain
+          gradle_log="$RUNNER_TEMP/gradle-release-build.log"
+          for attempt in 1 2 3; do
+            gradle_args=(:app:assembleDefaultRelease --no-daemon --console=plain)
+            if (( attempt > 1 )); then
+              # Retry only repository/plugin-resolution failures with fresh metadata and diagnostics.
+              gradle_args+=(--refresh-dependencies --stacktrace --info)
+            fi
+
+            echo "::group::Gradle release build attempt ${attempt}/3"
+            if bash ./gradlew "${gradle_args[@]}" 2>&1 | tee "$gradle_log"; then
+              echo "::endgroup::"
+              break
+            else
+              gradle_status=${PIPESTATUS[0]}
+            fi
+            echo "::endgroup::"
+
+            if ! grep -Eq "Plugin \[id: 'org\.jetbrains\.kotlin\.android'|Could not resolve plugin artifact|Could not (GET|HEAD)|UnknownHostException|Connection timed out|Read timed out" "$gradle_log"; then
+              echo "::error::Gradle failed for a reason other than transient plugin/repository resolution."
+              exit "$gradle_status"
+            fi
+            if (( attempt == 3 )); then
+              echo "::error::Gradle could not resolve a plugin or repository after 3 attempts. See the Gradle diagnostics above."
+              exit "$gradle_status"
+            fi
+            sleep "$((attempt * 10))"
+          done
 
           mapfile -t apk_files < <(find app/build/outputs/apk/default/release -maxdepth 1 -type f -name '*.apk' -print)
           if [[ "${#apk_files[@]}" -ne 1 ]]; then
